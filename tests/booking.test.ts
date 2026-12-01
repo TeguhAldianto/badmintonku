@@ -94,6 +94,9 @@ describe("Booking Engine - Concurrency & Slot Blocking", () => {
         totalPrice: 50_000,
         status: BookingStatus.CONFIRMED,
         expiresAt: new Date(Date.now() - 60 * 60 * 1000),
+        pricePerHourSnapshot: 50_000,
+        durationHours: 1,
+        totalAmount: 50_000,
         payment: { create: { amount: 50_000, status: PaymentStatus.PAID } },
       },
     });
@@ -142,6 +145,9 @@ describe("Booking Engine - Concurrency & Slot Blocking", () => {
         totalPrice: 50_000,
         status: BookingStatus.PENDING_PAYMENT,
         expiresAt: new Date(Date.now() - 60 * 60 * 1000),
+        pricePerHourSnapshot: 50_000,
+        durationHours: 1,
+        totalAmount: 50_000,
         payment: { create: { amount: 50_000, status: PaymentStatus.UNPAID } },
       },
     });

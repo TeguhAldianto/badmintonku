@@ -45,6 +45,9 @@ describe("Midtrans Sandbox Integration Tests", () => {
         totalPrice: 50_000,
         expiresAt: new Date(Date.now() + 60 * 60 * 1000),
         status: BookingStatus.PENDING_PAYMENT,
+        pricePerHourSnapshot: 50_000,
+        durationHours: 1,
+        totalAmount: 50_000,
         payment: { create: { amount: 50_000, status: PaymentStatus.UNPAID } },
       },
     });

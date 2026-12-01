@@ -98,30 +98,44 @@
   animation: drawerSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* E-ticket printing: only the receipt panel reaches the paper. */
+/* E-ticket printing: only the receipt modal reaches the paper without blank pages. */
 @media print {
   @page {
-    margin: 10mm;
+    size: A4 portrait;
+    margin: 14mm;
   }
 
+  html,
   body {
-    background: #ffffff;
+    height: auto !important;
+    min-height: 0 !important;
+    background: #ffffff !important;
   }
 
-  body * {
-    visibility: hidden;
+  body:has(> .print-ticket-modal) > *:not(.print-ticket-modal) {
+    display: none !important;
+  }
+
+  .print-ticket-modal {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
   }
 
   .print-ticket,
   .print-ticket * {
-    visibility: visible;
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .print-ticket {
     width: 100% !important;
-    max-width: 88mm !important;
-    margin: 0 auto 4mm !important;
-    border: 1px solid #141824 !important;
+    max-width: 150mm !important;
+    margin: 0 auto 8mm !important;
+    border: 1.5px solid #141824 !important;
     break-inside: avoid;
   }
 

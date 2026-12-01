@@ -44,7 +44,7 @@ export const PAYMENT_INSTRUCTIONS: Record<PaymentMethod, string> = {
 
 export const BANK_TRANSFER_DETAILS = {
   bank: "BCA",
-  accountNumber: "1234567890",
+  accountNumber: "1234567890123",
   accountName: "OMAH GUYUB",
 } as const;
 

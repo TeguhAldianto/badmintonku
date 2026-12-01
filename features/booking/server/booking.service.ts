@@ -235,6 +235,7 @@ export async function createBooking(input: CreateBookingInput) {
 
       const pricePerHour = await getPricePerHour(tx);
       const totalPrice = calculateTotal(input.startTime, input.endTime, pricePerHour);
+      const durationHours = input.endTime - input.startTime;
 
       return tx.booking.create({
         data: {
@@ -245,6 +246,9 @@ export async function createBooking(input: CreateBookingInput) {
           userName: cleanName,
           userPhone: cleanPhone,
           totalPrice,
+          pricePerHourSnapshot: pricePerHour,
+          durationHours,
+          totalAmount: totalPrice,
           expiresAt: new Date(now.getTime() + PAYMENT_WINDOW_MS),
           status: BookingStatus.PENDING_PAYMENT,
           payment: {

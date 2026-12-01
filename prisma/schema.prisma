@@ -28,6 +28,13 @@ enum PaymentStatus {
   REJECTED
 }
 
+enum InvoiceStatus {
+  PROFORMA
+  PAID
+  VOID
+  REFUNDED
+}
+
 model Admin {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -85,12 +92,19 @@ model Booking {
   totalPrice      Decimal          @db.Decimal(10, 2)
   expiresAt       DateTime         
   
+  // Snapshot for invoice - fixed at booking creation time
+  pricePerHourSnapshot Decimal  @db.Decimal(10, 2)
+  durationHours    Int
+  totalAmount      Decimal      @db.Decimal(10, 2)
+  
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
   court           Court            @relation(fields: [courtId], references: [id], onDelete: Restrict)
   payment         Payment?
   statusHistory   BookingStatusHistory[]
+
+  invoices        Invoice[]
 
   @@index([courtId, date])
   @@index([userPhone])
@@ -124,6 +138,26 @@ model Payment {
 
   @@index([midtransTransactionId])
   @@map("payments")
+}
+
+model Invoice {
+  id               String        @id @default(cuid())
+  invoiceNumber    String        @unique
+  bookingId        String        @unique
+  status           InvoiceStatus // PROFORMA, PAID, VOID, REFUNDED
+  totalAmount      Decimal       @db.Decimal(10, 2)
+  currency         String        @default("IDR")
+  snapshot         Json          // fixed snapshot from booking creation
+  paidAt           DateTime?
+  voidReason       String?
+  voidedAt         DateTime?
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  booking          Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("invoices")
 }
 
 model BlockedSlot {

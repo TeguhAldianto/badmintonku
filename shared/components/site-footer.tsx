@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const WHATSAPP_NUMBER = "6281234567890";
-const WHATSAPP_DISPLAY = "+62 812-3456-7890";
+const WHATSAPP_NUMBER = "0895331170400";
+const WHATSAPP_DISPLAY = "+62 813-3117-0400";
 const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Omah+Guyub+Arena+Bulutangkis";
+  "https://share.google/u8kq4k5oDCSghFE8l";
 
 export function SiteFooter() {
   const pathname = usePathname();

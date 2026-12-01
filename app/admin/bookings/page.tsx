@@ -248,6 +248,216 @@ function StatusConfirmDialog({
   );
 }
 
+function ManualBookingDialog({
+  onClose,
+  onSuccess,
+}: {
+  onClose: () => void;
+  onSuccess: () => void;
+}) {
+  const dialogRef = useDialog<HTMLDivElement>(onClose, true);
+  const [courts, setCourts] = useState<Array<{ id: number; name: string }>>([]);
+  const [courtId, setCourtId] = useState<string>("1");
+  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [startTime, setStartTime] = useState<string>("8");
+  const [endTime, setEndTime] = useState<string>("9");
+  const [userName, setUserName] = useState("");
+  const [userPhone, setUserPhone] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/courts")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data)) {
+          setCourts(data.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courtId: Number(courtId),
+          date,
+          startTime: Number(startTime),
+          endTime: Number(endTime),
+          userName,
+          userPhone,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message ?? "Gagal membuat booking manual");
+      }
+      toast.success("Booking manual berhasil dibuat & dikonfirmasi");
+      onSuccess();
+      onClose();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal membuat booking manual");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-navy/70 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="manual-booking-heading"
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-lg overflow-hidden rounded-[2px] border border-navy bg-paper"
+      >
+        <header className="flex items-center justify-between border-b border-navy bg-navy px-4 py-3 text-paper">
+          <div>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-birch/70">
+              Walk-in / Offline
+            </span>
+            <h3 id="manual-booking-heading" className="font-display text-base font-bold">
+              Input Manual Booking
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-[2px] border border-navy/30 bg-paper px-2 py-1 font-mono text-[11px] font-bold uppercase text-navy hover:bg-birch"
+          >
+            Tutup
+          </button>
+        </header>
+
+        <form onSubmit={handleSubmit} className="space-y-4 p-4">
+          <div>
+            <label className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-navy">
+              Lapangan
+            </label>
+            <select
+              value={courtId}
+              onChange={(e) => setCourtId(e.target.value)}
+              className="w-full rounded-[2px] border border-navy/30 bg-paper px-3 py-2 font-mono text-xs text-navy"
+            >
+              {courts.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-navy">
+              Tanggal
+            </label>
+            <Input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              required
+              className="bg-paper"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-navy">
+                Jam Mulai
+              </label>
+              <select
+                value={startTime}
+                onChange={(e) => {
+                  setStartTime(e.target.value);
+                  if (Number(e.target.value) >= Number(endTime)) {
+                    setEndTime(String(Number(e.target.value) + 1));
+                  }
+                }}
+                className="w-full rounded-[2px] border border-navy/30 bg-paper px-3 py-2 font-mono text-xs text-navy"
+              >
+                {Array.from({ length: 17 }, (_, i) => i + 7).map((h) => (
+                  <option key={h} value={h}>
+                    {h}:00
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-navy">
+                Jam Selesai
+              </label>
+              <select
+                value={endTime}
+                onChange={(e) => setEndTime(e.target.value)}
+                className="w-full rounded-[2px] border border-navy/30 bg-paper px-3 py-2 font-mono text-xs text-navy"
+              >
+                {Array.from({ length: 18 }, (_, i) => i + 8)
+                  .filter((h) => h > Number(startTime))
+                  .map((h) => (
+                    <option key={h} value={h}>
+                      {h}:00
+                    </option>
+                  ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-navy">
+              Nama Pemesan
+            </label>
+            <Input
+              placeholder="Contoh: Budi Santoso"
+              value={userName}
+              onChange={(e) => setUserName(e.target.value)}
+              required
+              className="bg-paper"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-navy">
+              Nomor HP (WhatsApp)
+            </label>
+            <Input
+              placeholder="08123456789"
+              value={userPhone}
+              onChange={(e) => setUserPhone(e.target.value)}
+              required
+              className="bg-paper"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-navy/20 pt-3">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className={`${ACTION_BUTTON} border-navy/40 bg-paper px-4 text-navy`}
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className={`${ACTION_BUTTON} border-cobalt bg-cobalt px-4 text-paper hover:bg-navy`}
+            >
+              {submitting ? "Menyimpan..." : "Simpan & Konfirmasi"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [meta, setMeta] = useState<BookingMeta>({ total: 0, page: 1, pageSize: PAGE_SIZE });
@@ -262,6 +472,7 @@ export default function AdminBookingsPage() {
     null
   );
   const [updating, setUpdating] = useState(false);
+  const [showManualModal, setShowManualModal] = useState(false);
 
   // Debounce the search field so typing does not fire a request per keystroke.
   useEffect(() => {
@@ -341,9 +552,18 @@ export default function AdminBookingsPage() {
             Manajemen Booking
           </h1>
         </div>
-        <span className="font-mono text-[11px] uppercase tracking-wider text-slate-muted">
-          {loading ? "Memuat…" : `${from}–${to} dari ${meta.total} booking`}
-        </span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowManualModal(true)}
+            className={`${ACTION_BUTTON} border-cobalt bg-cobalt px-3 py-2 text-paper hover:bg-navy`}
+          >
+            + Input Manual (Walk-in)
+          </button>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-slate-muted">
+            {loading ? "Memuat…" : `${from}–${to} dari ${meta.total} booking`}
+          </span>
+        </div>
       </div>
 
       <div className="flex flex-col gap-2 border border-navy bg-birch p-3 sm:flex-row sm:items-end">
@@ -563,6 +783,13 @@ export default function AdminBookingsPage() {
           onConfirm={() => handleStatusChange(pendingStatus.booking.id, pendingStatus.status)}
         />
       ) : null}
+
+      {showManualModal && (
+        <ManualBookingDialog
+          onClose={() => setShowManualModal(false)}
+          onSuccess={fetchBookings}
+        />
+      )}
     </div>
   );
 }

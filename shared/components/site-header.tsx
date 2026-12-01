@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { Menu, X, Ticket, LogOut, UserRound } from "lucide-react";
@@ -60,16 +61,8 @@ export function SiteHeader() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-14 items-center justify-between gap-3 sm:h-16">
           <Link href="/" className="group flex items-center gap-3 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[2px] border border-navy bg-navy text-paper transition-colors group-hover:border-terracotta group-hover:bg-terracotta">
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M4 20H20" stroke="currentColor" strokeWidth="2" />
-                <path
-                  d="M12 17L6.5 6L10.5 8.5L12 4.5L13.5 8.5L17.5 6L12 17Z"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="miter"
-                />
-              </svg>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-navy bg-paper overflow-hidden transition-colors group-hover:border-terracotta">
+              <Image src="/logo.png" alt="Omah Guyub Logo" width={32} height={32} className="h-full w-full object-cover" />
             </span>
             <span className="flex flex-col leading-none">
               <span className="font-display text-base font-bold tracking-tight text-navy sm:text-lg">

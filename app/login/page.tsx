@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -47,16 +48,8 @@ export default function LoginPage() {
 
         <div className="relative">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[2px] border border-paper/40">
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M4 20H20" stroke="currentColor" strokeWidth="2" />
-                <path
-                  d="M12 17L6.5 6L10.5 8.5L12 4.5L13.5 8.5L17.5 6L12 17Z"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="miter"
-                />
-              </svg>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-paper/40 overflow-hidden bg-paper">
+              <Image src="/logo.png" alt="Omah Guyub Logo" width={32} height={32} className="h-full w-full object-cover" />
             </span>
             <span className="font-display text-sm font-bold tracking-tight">OMAH GUYUB</span>
           </Link>
